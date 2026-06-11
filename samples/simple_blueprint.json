@@ -1,0 +1,40 @@
+{
+  "state": {
+    "tenant_name": "AV Dawson",
+    "tenant_description": "Port operations and bulk materials handling",
+    "facts": [
+      {
+        "interview_id": 1,
+        "fact": "Operator competence tickets live in cert-tracker.xlsx and nobody chases expiry",
+        "theme": "data_location",
+        "confidence": "high",
+        "source_role": "Operations Manager"
+      },
+      {
+        "interview_id": 2,
+        "fact": "Chasing expiring LOLER inspections wastes about 3 weeks of admin a year",
+        "theme": "pain_point",
+        "confidence": "high",
+        "source_role": "Operations Manager",
+        "numbers": "3 weeks"
+      },
+      {
+        "interview_id": 3,
+        "fact": "Payroll hours export to SAP every Friday from a manual spreadsheet",
+        "theme": "process",
+        "confidence": "medium",
+        "source_role": "Finance Lead"
+      },
+      {
+        "interview_id": 4,
+        "fact": "Forklifts and pedestrians share the quayside with no logged near-miss record",
+        "theme": "risk_safety",
+        "confidence": "high",
+        "source_role": "HSE Officer"
+      }
+    ]
+  },
+  "context": {
+    "min_facts_per_module": 1
+  }
+}

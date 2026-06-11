@@ -1,0 +1,25 @@
+{
+  "state": {
+    "tenant_name": "Teesside Terminals",
+    "tenant_description": "Multi-modal freight terminal with rail and sea links",
+    "facts": [
+      {"interview_id": 1, "fact": "Berth allocation is decided verbally each morning and never written down", "theme": "process", "confidence": "high", "source_role": "Harbour Master"},
+      {"interview_id": 2, "fact": "Rail wagon arrivals are tracked in arrivals.csv emailed by the operator", "theme": "data_location", "confidence": "high", "source_role": "Yard Planner"},
+      {"interview_id": 3, "fact": "Reconciling tonnage against the Navis terminal system takes two people a full day", "theme": "time_spent", "confidence": "high", "source_role": "Yard Planner", "numbers": "2 people, 1 day"},
+      {"interview_id": 4, "fact": "Demurrage disputes cost roughly 40k a quarter because timing evidence is missing", "theme": "business_impact", "confidence": "medium", "source_role": "Commercial Manager", "numbers": "40k/quarter"},
+      {"interview_id": 5, "fact": "Crane lift logs are paper-only so we cannot prove LOLER compliance quickly", "theme": "risk_safety", "confidence": "high", "source_role": "HSE Officer"},
+      {"interview_id": 6, "fact": "Agency labour is booked via Outlook emails with no central rota", "theme": "labour_cost", "confidence": "medium", "source_role": "Operations Manager"},
+      {"interview_id": 7, "fact": "Invoices are raised in Sage from the same tonnage data, re-keyed by hand", "theme": "process", "confidence": "medium", "source_role": "Finance Lead"},
+      {"interview_id": 8, "fact": "Overtime spikes at month-end but nobody can see it until payroll runs", "theme": "labour_cost", "confidence": "high", "source_role": "Finance Lead"},
+      {"interview_id": 9, "fact": "Near-miss reports are filed on paper and rarely reach the safety committee", "theme": "risk_safety", "confidence": "medium", "source_role": "HSE Officer"},
+      {"interview_id": 10, "fact": "Customer ETAs are guessed from a whiteboard updated twice a day", "theme": "pain_point", "confidence": "high", "source_role": "Commercial Manager"}
+    ]
+  },
+  "context": {
+    "min_facts_per_module": 1,
+    "theme_labels": {
+      "risk_safety": "Compliance & safety register",
+      "labour_cost": "Labour & overtime tracker"
+    }
+  }
+}

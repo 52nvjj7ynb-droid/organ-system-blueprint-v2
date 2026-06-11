@@ -1,0 +1,16 @@
+{
+  "state": {
+    "tenant_name": "Holbeck Logistics",
+    "tenant_description": "Regional haulage operator",
+    "facts": [
+      {
+        "interview_id": 1,
+        "fact": "Driver hours are tracked by hand on a paper logsheet",
+        "theme": "data_location",
+        "confidence": "high",
+        "source_role": "Transport Manager"
+      }
+    ]
+  },
+  "context": {}
+}

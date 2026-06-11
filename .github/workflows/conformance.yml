@@ -1,0 +1,113 @@
+name: Conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test deps
+        run: python -m pip install --quiet pytest
+
+      - name: Check decide() signature
+        run: |
+          python -c "
+          from organ import decide
+          import inspect
+          params = list(inspect.signature(decide).parameters.keys())
+          assert params == ['state', 'context'], f'Expected (state, context), got {params}'
+          print('decide(state, context) signature OK')
+          "
+
+      - name: Check pure organ — stdlib-only, NO network/SDK imports
+        run: |
+          python -c "
+          import ast
+          with open('organ.py') as f:
+              tree = ast.parse(f.read())
+          imports = set()
+          for node in ast.walk(tree):
+              if isinstance(node, ast.Import):
+                  for a in node.names:
+                      imports.add(a.name.split('.')[0])
+              elif isinstance(node, ast.ImportFrom):
+                  if node.module and node.level == 0:
+                      imports.add(node.module.split('.')[0])
+          # Pure organ: stdlib only. Explicitly forbid network/AI SDKs.
+          forbidden = {'anthropic', 'openai', 'requests', 'urllib', 'urllib3',
+                       'httpx', 'http', 'socket', 'flask', 'sqlalchemy'}
+          bad = imports & forbidden
+          assert not bad, f'Forbidden non-pure imports in organ.py: {sorted(bad)}'
+          allowed = {'json', 'sys', 'os', 're', 'typing', 'dataclasses',
+                     'math', 'collections', 'itertools', 'functools'}
+          extra = imports - allowed
+          assert not extra, f'Unexpected imports (not on stdlib allowlist): {sorted(extra)}'
+          print(f'Pure organ verified — imports: {sorted(imports)}')
+          "
+
+      - name: Check empty state is fail-safe
+        run: |
+          python -c "
+          from organ import decide
+          r = decide({}, {})
+          assert {'output','rationale','self_metric'} <= set(r)
+          c = r['self_metric']['confidence']
+          assert 0.0 <= c <= 1.0, c
+          assert r['output']['modules'] == []
+          assert r['output']['mermaid'].startswith('flowchart LR')
+          print(f'Empty state OK (confidence {c})')
+          "
+
+      - name: Check determinism
+        run: |
+          python -c "
+          import json
+          from organ import decide
+          state = {'facts': [
+              {'interview_id': 1, 'fact': 'Track certs in cert.xlsx',
+               'theme': 'data_location', 'confidence': 'high', 'source_role': 'Ops'},
+              {'interview_id': 2, 'fact': 'Export to SAP weekly',
+               'theme': 'process', 'confidence': 'medium', 'source_role': 'Finance'},
+          ]}
+          a = json.dumps(decide(state, {}), sort_keys=True)
+          b = json.dumps(decide(state, {}), sort_keys=True)
+          assert a == b, 'organ is not deterministic'
+          print('Deterministic OK')
+          "
+
+      - name: Check contract on all samples
+        run: python check_contract.py
+
+      - name: Run unit tests
+        run: python -m pytest test_organ.py -v --tb=short
+
+      - name: Summary
+        run: |
+          python -c "
+          from organ import decide
+          import json
+          state = json.load(open('samples/complex_blueprint.json'))['state']
+          r = decide(state, {})
+          print('=' * 50)
+          print('ORGAN CONFORMANCE VERIFIED')
+          print('=' * 50)
+          print('Pure / deterministic / stdlib-only / fail-safe: OK')
+          print(f'modules    : {len(r[\"output\"][\"modules\"])}')
+          print(f'confidence : {r[\"self_metric\"][\"confidence\"]:.0%}')
+          print('=' * 50)
+          "
