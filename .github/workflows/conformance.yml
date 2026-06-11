@@ -93,6 +93,9 @@ jobs:
       - name: Check contract on all samples
         run: python check_contract.py
 
+      - name: Check ports.json port contract
+        run: python check_ports.py
+
       - name: Run unit tests
         run: python -m pytest test_organ.py -v --tb=short
 

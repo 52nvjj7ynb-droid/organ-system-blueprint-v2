@@ -103,7 +103,50 @@ python samples/usage_example.py
 # Tests + contract
 python -m pytest test_organ.py -v
 python check_contract.py
+
+# Port contract (connection standard)
+python check_ports.py
 ```
+
+## Ports (connection standard)
+
+`ports.json` declares this organ's wiring contract per the orchestrator
+connection standard:
+
+| Direction | Name | Type | Required |
+|-----------|------|------|----------|
+| input  | `facts`              | `array`  | yes |
+| input  | `tenant_name`        | `string` | no  |
+| input  | `tenant_description` | `string` | no  |
+| output | `elevator_pitch`     | `string` | — |
+| output | `problem_statement`  | `string` | — |
+| output | `primary_users`      | `array`  | — |
+| output | `modules`            | `array`  | — |
+| output | `integrations`       | `array`  | — |
+| output | `risks_and_gaps`     | `array`  | — |
+| output | `mermaid`            | `string` | — |
+
+`inputs` are the top-level keys `decide()` reads from `state`; `outputs` are
+the top-level keys it writes under `output`. The optional `context` keys
+(`theme_labels`, `min_facts_per_module`) are tuning knobs, not state inputs,
+and are intentionally not declared as ports.
+
+Each `type` must be a key in `types.json` — the connection-standard type
+vocabulary. `check_ports.py` (wired into CI) asserts that `ports.json` parses,
+that every declared type exists in the vocabulary, and that `decide()` actually
+reads every declared input from `state` and writes exactly the declared output
+names under `output`.
+
+> **Vocabulary note.** `types.json` here is a **local mirror** of the
+> orchestrator connection standard. At authoring time the canonical
+> `Data-Flow-Advisory/orchestrator@feat/drift-gate/types.json` was unreachable
+> to the build (HTTP 404 / no read access), so a conservative JSON-primitive
+> vocabulary (`string`/`integer`/`number`/`boolean`/`object`/`array`) was
+> vendored to keep the conformance check self-contained and green. **Reconcile
+> the type names with the canonical orchestrator `types.json` once it is
+> readable** — if a canonical name differs, update `types.json` and `ports.json`
+> in lockstep. No new type was needed: `string` covers the text/diagram outputs
+> and `array` covers the list outputs.
 
 ## Purity guarantees (enforced in CI)
 

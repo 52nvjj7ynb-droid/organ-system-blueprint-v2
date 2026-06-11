@@ -1,0 +1,18 @@
+{
+  "_comment": "Connection-standard port declaration for this organ. `inputs` are the top-level keys decide() reads from `state`; `outputs` are the top-level keys decide() writes under its `output`. Every `type` is a key in the local types.json vocabulary. NOTE: decide() also accepts optional `context` config keys (theme_labels, min_facts_per_module) — these are tuning knobs, not state inputs, and are intentionally not declared as ports.",
+  "organ": "organ-system-blueprint",
+  "inputs": [
+    {"name": "facts", "type": "array", "required": true},
+    {"name": "tenant_name", "type": "string", "required": false},
+    {"name": "tenant_description", "type": "string", "required": false}
+  ],
+  "outputs": [
+    {"name": "elevator_pitch", "type": "string"},
+    {"name": "problem_statement", "type": "string"},
+    {"name": "primary_users", "type": "array"},
+    {"name": "modules", "type": "array"},
+    {"name": "integrations", "type": "array"},
+    {"name": "risks_and_gaps", "type": "array"},
+    {"name": "mermaid", "type": "string"}
+  ]
+}
